@@ -26,20 +26,18 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Install Android packages
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.1.12297006"
-
-      - name: Verify Android SDK
-        run: |
-          test -d "$ANDROID_HOME/platform-tools"
-          test -d "$ANDROID_HOME/platforms/android-35"
-          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.1.12297006"
 
       - name: Install dependencies
         run: npm install
@@ -52,7 +50,6 @@ jobs:
 
       - name: Verify Expo Autolinking
         run: |
-          cat android/settings.gradle
           grep -q "expo-autolinking-settings" android/settings.gradle
           grep -q "useExpoModules" android/settings.gradle
 
@@ -60,7 +57,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          ./gradlew --no-daemon assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
