@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "መቅደላ AI",
+    "slug": "mekdela-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.takele.mekdelaai",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "INTERNET"
+      ]
+    }
+  }
+}
