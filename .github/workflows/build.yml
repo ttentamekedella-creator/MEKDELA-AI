@@ -1,65 +1,65 @@
 name: Build Mekdela AI APK
 
 on:
-workflow_dispatch:
-push:
-branches:
-- main
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Setup Node
-    uses: actions/setup-node@v4
-    with:
-      node-version: 22
-      cache: npm
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Install dependencies
-    run: npm install
+      - name: Install dependencies
+        run: npm install
 
-  - name: Fix Expo dependencies
-    run: npx expo install --fix
+      - name: Fix Expo dependencies
+        run: npx expo install --fix
 
-  - name: Generate Android project
-    run: npx expo prebuild --clean --platform android --non-interactive
+      - name: Generate Android project
+        run: npx expo prebuild --clean --platform android --non-interactive
 
-  - name: Verify Expo Autolinking
-    run: |
-      cat android/settings.gradle
-      grep -q "expo-autolinking-settings" android/settings.gradle
-      grep -q "useExpoModules" android/settings.gradle
+      - name: Verify Expo Autolinking
+        run: |
+          cat android/settings.gradle
+          grep -q "expo-autolinking-settings" android/settings.gradle
+          grep -q "useExpoModules" android/settings.gradle
 
-  - name: Install Android NDK
-    run: |
-      yes | sdkmanager --licenses || true
-      for i in 1 2 3; do
-        sdkmanager --install "ndk;27.1.12297006" && break
-        echo "NDK installation attempt $i failed"
-        rm -rf "$ANDROID_HOME/ndk/27.1.12297006"
-        sleep 10
-      done
-      test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
+      - name: Install Android NDK
+        run: |
+          yes | sdkmanager --licenses || true
+          for i in 1 2 3; do
+            sdkmanager --install "ndk;27.1.12297006" && break
+            echo "NDK installation attempt $i failed"
+            rm -rf "$ANDROID_HOME/ndk/27.1.12297006"
+            sleep 10
+          done
+          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
 
-  - name: Build APK
-    working-directory: android
-    run: |
-      chmod +x gradlew
-      ./gradlew --no-daemon --stacktrace assembleRelease
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
 
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: Mekdela-AI-APK
-      path: android/app/build/outputs/apk/release/app-release.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mekdela-AI-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
