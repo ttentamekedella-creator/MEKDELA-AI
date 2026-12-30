@@ -25,6 +25,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          sdkmanager --licenses || true
+          sdkmanager --install "ndk;27.1.12297006"
+          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
+
       - name: Install dependencies
         run: npm install
 
@@ -39,17 +48,6 @@ jobs:
           cat android/settings.gradle
           grep -q "expo-autolinking-settings" android/settings.gradle
           grep -q "useExpoModules" android/settings.gradle
-
-      - name: Install Android NDK
-        run: |
-          yes | sdkmanager --licenses || true
-          for i in 1 2 3; do
-            sdkmanager --install "ndk;27.1.12297006" && break
-            echo "NDK installation attempt $i failed"
-            rm -rf "$ANDROID_HOME/ndk/27.1.12297006"
-            sleep 10
-          done
-          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties"
 
       - name: Build APK
         working-directory: android
