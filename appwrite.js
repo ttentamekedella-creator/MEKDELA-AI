@@ -1,4 +1,4 @@
-import { Client, Account, Databases } from "react-native-appwrite";
+import { Client, Account, Databases, ID } from "react-native-appwrite";
 
 const client = new Client()
   .setEndpoint("https://sgp.cloud.appwrite.io/v1")
@@ -6,8 +6,10 @@ const client = new Client()
 
 export const account = new Account(client);
 export const databases = new Databases(client);
+export const ID_GENERATOR = ID;
 
-export const DATABASE_ID = "6b364327001edd52a3af";
-export const CHAT_COLLECTION_ID = "6b3643245410c95dbab0";
+export const DATABASE_ID = "6b364f7b0033379e9c10";
+
+export const CHAT_COLLECTION_ID = "chats";
 
 export default client;
